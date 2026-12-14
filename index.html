@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compatibilidad IV en Y</title>
+<meta name="description" content="Compatibilidad en Y de medicamentos intravenosos">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#f4f6f8;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#0f766e;
+  --ok:#15803d;--ok-bg:#dcfce7;--bad:#b91c1c;--bad-bg:#fee2e2;--none:#92400e;--none-bg:#fef3c7;
+  --sel:#ccfbf1;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0b1117;--card:#151c24;--text:#e5e7eb;--muted:#9ca3af;--line:#26313d;--accent:#2dd4bf;
+    --ok:#4ade80;--ok-bg:#12301f;--bad:#f87171;--bad-bg:#3a1515;--none:#fbbf24;--none-bg:#36290b;--sel:#123a36;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{padding:12px 16px 4px}
+h1{margin:0;font-size:18px}
+.sub{color:var(--muted);font-size:13px}
+#result{margin:8px 16px;border-radius:14px;padding:14px 16px;background:var(--card);border:2px solid var(--line);min-height:92px}
+#result .big{font-size:26px;font-weight:800;letter-spacing:.5px}
+#result .pair{font-size:15px;margin-top:2px}
+#result .note{font-size:13px;margin-top:6px}
+#result.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+#result.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+#result.none{background:var(--none-bg);border-color:var(--none);color:var(--none)}
+#result .pair,#result .note{color:var(--text)}
+.lists{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 16px 10px}
+.col{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.col h2{margin:0;padding:8px 10px 0;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.col input{margin:6px 8px 8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;width:calc(100% - 16px)}
+ul{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+li{display:flex;align-items:center;gap:8px;padding:10px 10px;border-top:1px solid var(--line);cursor:pointer;user-select:none;font-size:15px;overflow-wrap:anywhere}
+li:active{opacity:.7}
+li.selected{background:var(--sel);font-weight:700}
+li .dot{flex:none;width:12px;height:12px;border-radius:50%;background:transparent;border:1px solid transparent}
+li .dot.C{background:var(--ok)}
+li .dot.I{background:var(--bad)}
+li .dot.none{border-color:var(--muted)}
+.actions{display:flex;gap:8px;padding:0 16px 8px}
+button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+footer{padding:6px 16px calc(10px + env(safe-area-inset-bottom));color:var(--muted);font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+@media (min-width:900px){body{max-width:900px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Compatibilidad IV en Y</h1>
+  <div class="sub">Elige un medicamento en cada lista</div>
+</header>
+
+<div id="result" aria-live="polite">
+  <div class="big">—</div>
+  <div class="pair">Selecciona dos medicamentos</div>
+</div>
+
+<div class="actions">
+  <button id="swap" type="button">⇄ Intercambiar</button>
+  <button id="clear" type="button">Limpiar</button>
+</div>
+
+<div class="lists">
+  <section class="col">
+    <h2>Medicamento 1</h2>
+    <input id="qa" type="search" placeholder="Buscar…" autocomplete="off">
+    <ul id="la"></ul>
+  </section>
+  <section class="col">
+    <h2>Medicamento 2</h2>
+    <input id="qb" type="search" placeholder="Buscar…" autocomplete="off">
+    <ul id="lb"></ul>
+  </section>
+</div>
+
+<footer>
+  <div class="legend">
+    <span><i style="background:var(--ok)"></i>Compatible</span>
+    <span><i style="background:var(--bad)"></i>Incompatible</span>
+    <span><i style="border:1px solid var(--muted)"></i>Sin datos</span>
+  </div>
+  <div>Fuente: Tabla de compatibilidad en Y de medicamentos intravenosos (Farmacia). Ante cualquier duda, consultar con Farmacia.</div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const order=DRUGS.map((d,i)=>i).sort((a,b)=>DRUGS[a].name.localeCompare(DRUGS[b].name,'es'));
+const state={a:null,b:null};
+
+function renderList(side){
+  const ul=document.getElementById('l'+side),q=norm(document.getElementById('q'+side).value.trim());
+  const sel=state[side],other=state[side==='a'?'b':'a'];
+  ul.innerHTML='';
+  for(const i of order){
+    const d=DRUGS[i];
+    if(q&&!norm(d.name+' '+d.alias).includes(q))continue;
+    const li=document.createElement('li');
+    if(i===sel)li.className='selected';
+    const dot=document.createElement('span');
+    dot.className='dot';
+    if(other!==null&&other!==i){const r=lookup(other,i).result;dot.classList.add(r==='C'?'C':r==='none'?'none':'I');}
+    li.append(dot,document.createTextNode(d.name));
+    li.onclick=()=>{state[side]=(state[side]===i?null:i);render();};
+    ul.append(li);
+  }
+}
+
+function renderResult(){
+  const el=document.getElementById('result'),{a,b}=state;
+  el.className='';
+  if(a===null||b===null){
+    el.innerHTML='<div class="big">—</div><div class="pair">'+(a===null&&b===null?'Selecciona dos medicamentos':'Selecciona el otro medicamento')+'</div>';
+    return;
+  }
+  const r=lookup(a,b),pair=DRUGS[a].name+' + '+DRUGS[b].name;
+  let big,cls,note='';
+  if(r.result==='same'){big='Mismo medicamento';cls='none';}
+  else if(r.result==='C'){big='COMPATIBLE';cls='ok';if(r.oneSided)note='En la tabla original solo figura en una de las dos mitades.';}
+  else if(r.result==='I'){big='INCOMPATIBLE';cls='bad';note='No administrar en Y.';}
+  else if(r.result==='conflict'){big='DATOS CONTRADICTORIOS';cls='bad';note='No administrar en Y. Consultar con Farmacia.';}
+  else{big='SIN DATOS';cls='none';note='La tabla no indica nada para esta combinación. Consultar con Farmacia.';}
+  el.className=cls;
+  el.innerHTML='<div class="big"></div><div class="pair"></div>'+(note?'<div class="note"></div>':'');
+  el.querySelector('.big').textContent=big;
+  el.querySelector('.pair').textContent=pair;
+  if(note)el.querySelector('.note').textContent=note;
+}
+
+function render(){renderList('a');renderList('b');renderResult();}
+document.getElementById('qa').oninput=()=>renderList('a');
+document.getElementById('qb').oninput=()=>renderList('b');
+document.getElementById('swap').onclick=()=>{[state.a,state.b]=[state.b,state.a];render();};
+document.getElementById('clear').onclick=()=>{state.a=state.b=null;document.getElementById('qa').value='';document.getElementById('qb').value='';render();};
+render();
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
